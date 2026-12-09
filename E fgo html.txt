@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>迦勒底資料庫 | FGO 粉絲站</title>
+<style>
+:root{
+  --bg:#f4efe3;--panel:#fffaf0;--ink:#1d2340;--muted:#5b6080;--gold:#9a6b00;
+  --nav:#1d2340;--nav-ink:#f4e4b0;--hover:#9a6b00;--sub:#2b3358;--line:#d8c9a0;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0e1226;--panel:#171c38;--ink:#ece6d2;--muted:#9aa0c4;--gold:#e2b84a;
+  --nav:#080b1a;--nav-ink:#f4e4b0;--hover:#c8962a;--sub:#141a36;--line:#2c3460;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0e1226;--panel:#171c38;--ink:#ece6d2;--muted:#9aa0c4;--gold:#e2b84a;
+  --nav:#080b1a;--nav-ink:#f4e4b0;--hover:#c8962a;--sub:#141a36;--line:#2c3460;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif TC","PMingLiU",Georgia,serif;line-height:1.8}
+header{text-align:center;padding:28px 16px 16px}
+header h1{margin:0;font-size:clamp(26px,5vw,40px);letter-spacing:.2em;color:var(--gold)}
+header p{margin:4px 0 0;color:var(--muted);font-size:14px;letter-spacing:.3em}
+
+/* ===== 多層選單 ===== */
+#menu{max-width:960px;margin:0 auto;background:var(--nav);border-top:3px solid var(--gold);border-bottom:3px solid var(--gold)}
+#menu ul{list-style:none;margin:0;padding:0}
+#menu>ul{display:flex;flex-wrap:wrap;justify-content:center}
+#menu li{position:relative}
+#menu a{display:block;padding:0 18px;line-height:42px;color:var(--nav-ink);text-decoration:none;font-size:15px;white-space:nowrap;cursor:pointer}
+#menu li:hover>a,#menu li:focus-within>a{background:var(--hover);color:#fff}
+#menu li>ul{position:absolute;top:100%;left:0;min-width:170px;background:var(--sub);visibility:hidden;opacity:0;transition:opacity .15s;z-index:10;border:1px solid var(--line)}
+#menu li:hover>ul,#menu li:focus-within>ul{visibility:visible;opacity:1}
+#menu li li>ul{top:0;left:100%}
+#menu li>a.has::after{content:" ▾";font-size:11px}
+#menu li li>a.has::after{content:" ▸"}
+
+/* ===== 內容區 ===== */
+main{max-width:960px;margin:24px auto;padding:0 16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:28px;min-height:300px}
+.panel h2{margin:0 0 4px;color:var(--gold);font-size:26px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--gold);color:var(--gold);padding:0 10px;border-radius:99px;margin-bottom:14px}
+.pic{display:block;max-width:100%;max-height:480px;height:auto;margin:14px 0;border-radius:6px;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}
+.card{display:block;color:inherit;text-decoration:none;border:1px solid var(--line);padding:12px 14px;border-radius:4px;cursor:pointer;background:var(--bg)}
+.card:hover{border-color:var(--gold)}
+.card b{color:var(--gold)}
+.sec{margin:26px 0 8px;color:var(--gold);font-size:20px;border-bottom:1px solid var(--line)}
+.sk{margin:14px 0}
+.skh{font-weight:bold;margin-bottom:4px}
+.skh small{color:var(--muted);font-weight:normal;margin-left:8px}
+.tw{overflow-x:auto}
+.tb{width:100%;border-collapse:collapse;font-size:13px;text-align:center}
+.tb th,.tb td{border:1px solid var(--line);padding:3px 8px;white-space:nowrap}
+.tb th{color:var(--gold);background:var(--bg)}
+.tb .lb{background:var(--bg);font-weight:bold}
+.tb .hi{color:#d0463a;font-weight:bold}
+.note{font-size:12px;color:var(--muted);margin:2px 0}
+.cc{display:flex;gap:14px;align-items:flex-start;margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.cc img{width:96px;height:96px;object-fit:contain;flex:none;border-radius:6px}
+@media (max-width:520px){.cc{flex-direction:column}}
+.cc.big{flex-direction:column}
+.cc.big img{width:auto;height:auto;max-width:100%;max-height:420px}
+.sb{margin:20px 0 6px}
+.sb input{width:100%;padding:10px 14px;font-size:16px;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--gold);border-radius:6px}
+.rs{list-style:none;margin:6px 0 0;padding:0}
+.rs li{padding:8px 12px;border:1px solid var(--line);border-top:0;cursor:pointer;background:var(--bg)}
+.rs li:first-child{border-top:1px solid var(--line)}
+.rs li:hover{border-color:var(--gold);color:var(--gold)}
+.rs small{color:var(--muted);margin-left:8px}
+.rs .none{cursor:default;color:var(--muted)}
+
+/* ===== 從者總覽 ===== */
+.rb{margin:12px 0 4px}
+.rb button{font-family:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer;margin:2px 4px 2px 0}
+.rb button.on{border-color:var(--gold);color:var(--gold);font-weight:bold}
+.rf{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.rf input,.rf select{font-family:inherit;font-size:14px;padding:6px 10px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.rf input{flex:1;min-width:180px}
+.rc{font-size:13px;color:var(--muted);margin:6px 0}
+.rt{width:100%;border-collapse:collapse;font-size:13px;text-align:center}
+.rt th{color:var(--gold);background:var(--bg);border:1px solid var(--line);padding:6px 8px;white-space:nowrap}
+.rt td{border:1px solid var(--line);padding:6px 8px;vertical-align:middle}
+.rt tr.r:hover td{background:var(--bg);cursor:pointer}
+.av{position:relative;width:56px;height:56px;margin:0 auto;border:1px solid var(--gold);border-radius:4px;overflow:hidden;background:var(--bg)}
+.av img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+.av .st{position:absolute;left:0;right:0;bottom:0;font-size:9px;line-height:1.3;color:#ffd75e;background:rgba(0,0,0,.6)}
+.nm{text-align:center;min-width:120px}
+.nm b{color:var(--gold)}
+.nm small{display:block;color:var(--muted);line-height:1.4}
+.cb{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:4px;color:#fff;font-weight:bold;font-size:12px;margin:0 1px;font-family:Arial,sans-serif}
+.cQ{background:#2e9e3f}.cA{background:#2f6fd0}.cB{background:#d0382f}
+.hit{display:block;font-size:12px;font-weight:bold;margin-top:2px}
+.dim{color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 16px 32px}
+@media (max-width:640px){
+  #menu a{padding:0 12px;line-height:38px}
+  #menu li li>ul{left:0;top:100%;position:static;border:0;padding-left:12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>迦勒底資料庫</h1>
+  <p>FATE / GRAND ORDER FAN ARCHIVE</p>
+</header>
+
+<nav id="menu">
+<ul>
+  <li><a data-k="home">首頁</a></li>
+  <li><a class="has" tabindex="0">從者</a>
+    <ul>
+      <li><a class="has" tabindex="0">劍士 Saber</a>
+        <ul>
+          <li><a data-k="artoria">阿爾托莉雅</a></li>
+          <li><a data-k="nero">尼祿</a></li>
+        </ul>
+      </li>
+      <li><a class="has" tabindex="0">弓兵 Archer</a>
+        <ul>
+          <li><a data-k="napoleon">拿破崙</a></li>
+          <li><a data-k="gil">吉爾伽美什</a></li>
+        </ul>
+      </li>
+      <li><a class="has" tabindex="0">槍兵 Lancer</a>
+        <ul>
+          <li><a data-k="cu">庫·丘林</a></li>
+          <li><a data-k="scathach">斯卡薩哈</a></li>
+        </ul>
+      </li>
+      <li><a class="has" tabindex="0">騎兵 Rider</a>
+        <ul>
+          <li><a data-k="medusa">美杜莎</a></li>
+        </ul>
+      </li>
+      <li><a class="has" tabindex="0">魔術師 Caster</a>
+        <ul>
+          <li><a data-k="sanzang">三藏法師</a></li>
+        </ul>
+      </li>
+      <li><a class="has" tabindex="0">暗殺者 Assassin</a>
+        <ul>
+          <li><a data-k="semiramis">賽彌拉彌斯</a></li>
+        </ul>
+      </li>
+      <li><a class="has" tabindex="0">狂戰士 Berserker</a>
+        <ul>
+          <li><a data-k="kintoki">坂田金時</a></li>
+        </ul>
+      </li>
+      <li><a class="has" tabindex="0">裁定者 Ruler</a>
+        <ul>
+          <li><a data-k="jeanne">貞德</a></li>
+        </ul>
+      </li>
+      <li><a class="has" tabindex="0">復仇者 Avenger</a>
+        <ul>
+          <li><a data-k="nobunaga">魔王信長</a></li>
+        </ul>
+      </li>
+      <li><a class="has" tabindex="0">Alterego</a>
+        <ul>
+          <li><a data-k="rasputin">格里戈里·拉斯普京</a></li>
+        </ul>
+      </li>
+      <li><a class="has" tabindex="0">Foreigner</a>
+        <ul>
+          <li><a data-k="aoko">蒼崎青子</a></li>
+        </ul>
+      </li>
+      <li><a class="has" tabindex="0">Pretender</a>
+        <ul>
+          <li><a data-k="mikocer">凱特·庫·米可科爾</a></li>
+        </ul>
+      </li>
+      <li><a class="has" tabindex="0">MoonCancer</a>
+        <ul>
+          <li><a data-k="earth">愛爾奎特（原型：地球）</a></li>
+        </ul>
+      </li>
+      <li><a data-k="roster">從者總覽</a></li>
+    </ul>
+  </li>
+  <li><a class="has" tabindex="0">遊戲系統</a>
+    <ul>
+      <li><a data-k="cards">指令卡</a></li>
+      <li><a data-k="np">寶具</a></li>
+      <li><a data-k="bond">羈絆</a></li>
+    </ul>
+  </li>
+  <li><a class="has" tabindex="0">活動資訊</a>
+    <ul>
+      <li><a data-k="event">特異點簡介</a></li>
+      <li><a data-k="summon">概念禮裝</a></li>
+    </ul>
+  </li>
+  <li><a data-k="about">關於本站</a></li>
+</ul>
+</nav>
+
+<main>
+  <section class="panel" id="view" aria-live="polite"></section>
+</main>
+<footer>本站為非官方粉絲製作，Fate/Grand Order 之相關權利屬於其權利人。</footer>
+
+<script>
+/* 內容資料
+   t:標題  tag:職階標籤  p:簡介
+   img:"images/檔名.png"   → 圖片（可省略）
+   voice:"audio/檔名.mp3"  → 語音（可省略）*/
+var L=[20,21,22,23,24,25,26,27,28,30];
+function pc(a){return a.map(function(x){return x+"%"})}
+var D={
+home:{t:"歡迎來到迦勒底",tag:"首頁",img:"images/NMS57W2awy6b_h5Ful7IuVg4F8g3ZKX6MaOOnDGjjpw.jfif",p:"這是一個 Fate/Grand Order 粉絲資料站。從上方選單選擇職階、從者或遊戲系統，即可查看簡介。"},
+
+artoria:{t:"阿爾托莉雅·潘德拉貢",tag:"Saber",meta:{no:2,jp:"アルトリア・ペンドラゴン",en:"Artoria Pendragon",cards:"QAABB",atk:11221,hp:15150,src:"常駐"},alias:"阿爾托利亞,阿爾托莉亞,阿爾特莉雅,Artoria,Arthur,亞瑟王",img:"images/阿尔托莉雅-卡面4.png",voice:"audio/SV2_0_宝具3.mp3",np:{n:"誓約勝利之劍",en:"Excalibur",rank:"A++",type:"對城寶具",card:"Buster",fx:[["對敵方全體發動強大的攻擊〈寶具升級效果提升〉",["400%","500%","550%","575%","600%"]],["自身的NP再充能〈Over Charge 時效果提升〉",["20%","27.5%","35%","42.5%","50%"]]]},
+sk:[
+{n:"理想鄉的騎士 EX",ct:"7→6→5",fx:[["己方全體的攻擊力提升（3回合）",pc(L)],["己方全體〈圓桌騎士〉的攻擊力提升（3回合）",pc([10,11,12,13,14,15,16,17,18,20])],["自身的 Extra Attack 指令卡性能大提升（3回合）",pc([100,110,120,130,140,150,160,170,180,200])],["附與「Buster 攻擊時，自身NP增加」的狀態（3回合）",["10%"]]],note:"單次攻擊時，效果會依攻擊對象的數量重複生效。"},
+{n:"龍之爐心 B",ct:"7→6→5",fx:[["自身的 Buster 指令卡性能提升（1回合）",pc([30,32,34,36,38,40,42,44,46,50])],["寶具威力提升（1回合）",pc(L)],["所有指令卡變為 Buster 類型（1回合）",["—"]]]},
+{n:"閃耀之路 EX",ct:"7→6→5",fx:[["自身的NP增加",pc(L)],["獲得大量暴擊星",[5,6,7,8,9,10,11,12,13,15]]]}
+],
+p:"畫師：武內崇<br>聲優：川澄綾子<br>稀有度：5星<br>職階：Saber<br>屬性：秩序・善<br>副屬性：地<br>性別：女性<br><br>以亞瑟王傳說為原型的劍士。代表寶具為聖劍「誓約勝利之劍」（Excalibur）。"},
+nero:{t:"尼祿·克勞狄烏斯",tag:"Saber",meta:{no:5,jp:"ネロ・クラウディウス",en:"Nero Claudius",cards:"QAABB",atk:9449,hp:11753,src:"劇情限定"},alias:"尼祿,尼禄,Nero,薔薇皇帝",img:"images/尼禄灵衣开放.png",voice:"audio/x659i-vsiye.mp3",np:{n:"童女謳歌的榮華帝政",en:"Laus Saint Claudius",rank:"B",type:"對抗寶具",card:"Arts",fx:[["對敵方全體發動強大的無視防禦力攻擊〈寶具升級效果提升〉",["600%","750%","825%","862.5%","900%"]],["防禦力下降（1回合）〈Over Charge 時效果提升〉",["20%","25%","30%","35%","40%"]]]},
+sk:[
+{n:"富之杯 B",ct:"7→6→5",fx:[["自身的NP增加",pc(L)],["僅在〔水邊〕或〔都市〕場地上時，Arts 指令卡性能提升（3回合）",pc([10,11,12,13,14,15,16,17,18,20])],["精神異常耐性提升（3回合）",pc([50,55,60,65,70,75,80,85,90,100])],["HP回復",[500,650,800,950,1100,1250,1400,1550,1700,2000]]]},
+{n:"皇帝特權（喝采） EX",ct:"7→6→5",fx:[["（60%機率）自身的攻擊力機率提升（3回合）",pc([22,24.2,26.4,28.6,30.8,33,35.2,37.4,39.6,44])],["（60%機率）防禦力機率提升（3回合）",pc([22,24.2,26.4,28.6,30.8,33,35.2,37.4,39.6,44])],["HP回復",[1200,1420,1640,1860,2080,2300,2520,2740,2960,3400]],["Arts 指令卡效能提升（3回合）",pc(L)],["付與每回合獲得暴擊星的狀態（3回合）",[10]]]},
+{n:"縱使三度迎來落日 EX",ct:"12→11→10",fx:[["付與自身毅力狀態（3次・6回合）",[300,330,360,390,420,450,480,510,540,600]],["付與「毅力發動時，自身寶具威力提升」（6回合）",["20%"]],["付與「解除弱化狀態」的狀態（6回合）",["∅"]],["強化成功率提升（6回合）",pc([20,22,24,26,28,30,32,34,36,40])],["NP獲得量提升（6回合）",pc([30,32,34,36,38,40,42,44,46,50])]]}
+],
+p:"畫師：WADA ARUKO<br>聲優：丹下櫻<br>稀有度：4星<br>職階：Saber<br>屬性：混沌・善<br>副屬性：人<br>性別：女性<br><br>以羅馬皇帝尼祿為原型的劍士，自稱「薔薇皇帝」，個性華麗而自信。"},
+
+napoleon:{t:"拿破崙·波拿巴",tag:"Archer",meta:{no:212,jp:"ナポレオン",en:"Napoleon",cards:"QAABB",atk:12033,hp:13097,src:"常駐"},alias:"拿破崙,拿破仑,Napoleon,可能性的男人",img:["images/拿破仑灵基再临III_1.png","images/拿破仑灵基再临III.png"],voice:"audio/212di_sk2.mp3",np:{n:"高歐凱旋之虹弓",en:"Arc de Triomphe de l'Etoile",rank:"A+",type:"對軍寶具",card:"Buster",fx:[["付與自身無視防禦狀態（1回合）",["∅"]],["對敵方全體發動強大的攻擊〈寶具升級效果提升〉",["400%","500%","550%","575%","600%"]],["對〔神性〕特攻〈Over Charge 時特攻威力提升〉",["150%","162.5%","175%","187.5%","200%"]],["獲得大量暴擊星",[20]]]},
+sk:[
+{n:"凱旋的魅力 B",ct:"7→6→5",fx:[["己方全體的攻擊力提升（3回合）",pc([10,11,12,13,14,15,16,17,18,20])],["自身攻擊力提升（1回合）",["20%"]]]},
+{n:"宏偉軍團 A",ct:"7→6→5",fx:[["己方全體的寶具威力提升（3回合）",pc([10,11,12,13,14,15,16,17,18,20])],["付與使用寶具時的充能階段上升2級的狀態（1次・3回合）",["∅"]],["暴擊星發生率提升（3回合）",pc([50,55,60,65,70,75,80,85,90,100])]]},
+{n:"可能性之光 B",ct:"8→7→6",fx:[["自身的NP增加",pc(L)],["付與無敵貫通（3回合）",["∅"]],["付與每回合獲得暴擊星的狀態（3回合）",[5,6,6,7,7,8,8,9,9,10]]]}
+],
+p:"畫師：Ryota-H<br>聲優：日野聰<br>稀有度：5星<br>職階：Archer<br>屬性：中立・善<br>副屬性：星<br>性別：男性<br><br>以法蘭西第一帝國皇帝拿破崙·波拿巴為原型的弓兵，被稱為「可能性的男人」。"},
+gil:{t:"吉爾伽美什",tag:"Archer",meta:{no:12,jp:"ギルガメッシュ",en:"Gilgamesh",cards:"QAABB",atk:12280,hp:13097,src:"期間限定"},alias:"吉爾,吉尔,吉爾伽美什,Gilgamesh,英雄王",img:["images/吉尔伽美什4_1.png","images/吉尔伽美什4.png"],voice:"audio/sdsjm-x9ljn.mp3",np:{n:"天地乖離開闢之星",en:"Enuma Elish",rank:"EX",type:"對界寶具",card:"Buster",fx:[["自身寶具威力提升（1回合）",["30%"]],["對敵方全體發動強大的攻擊〈寶具升級效果提升〉",["400%","500%","550%","575%","600%"]],["對〔從者〕特攻［特攻對擁有特別星之力的從者無效］〈Over Charge 時特攻威力提升〉",["150%","162.5%","175%","187.5%","200%"]]]},
+sk:[
+{n:"見證一切之人 EX",ct:"7→6→5",fx:[["己方全體的攻擊力提升（3回合）",pc([10.5,11.6,12.6,13.7,14.7,15.8,16.8,17.9,18.9,21])],["己方全體〔擁有天之力的從者〕的寶具威力提升（3回合）",pc([10,11,12,13,14,15,16,17,18,20])],["獲得暴擊星",[10,11,12,13,14,15,16,17,18,20]]]},
+{n:"黃金律 A",ct:"8→7→6",fx:[["自身的NP獲得量提升（3回合）",pc([20,23,26,29,32,35,38,41,44,50])]]},
+{n:"巴比倫寶庫 EX",ct:"7→6→5",fx:[["自身暴擊星集中度大幅提升（3回合）",pc([300,330,360,390,420,450,480,510,540,600])],["NP增加",pc(L)]]}
+],
+p:"畫師：武內崇<br>聲優：關智一<br>稀有度：5星<br>職階：Archer<br>屬性：混沌・善<br>副屬性：天<br>性別：男性<br><br>以美索不達米亞英雄王為原型，掌握大量寶具，是系列中的代表性人物。"},
+
+cu:{t:"庫·丘林",tag:"Lancer",meta:{no:17,jp:"クー・フーリン",en:"Cú Chulainn",cards:"QQABB",atk:7239,hp:9593,src:"常駐"},alias:"狗哥,庫丘林,库丘林,库·丘林,Cu Chulainn,Cuchulainn,光之子",img:["images/库_丘林-卡面4_dc62d1.png","images/库_丘林-卡面4_1.png","images/库·丘林-卡面4.png"],voice:"audio/017di_np.mp3",np:{n:"刺穿死棘之槍",en:"Gáe Bolg",rank:"B+",type:"對人寶具",card:"Quick",fx:[["付與自身必中狀態（1回合）",["∅"]],["對敵方單體發動超強大的攻擊〈寶具升級效果提升〉",["1600%","2000%","2200%","2300%","2400%"]],["防禦力下降（3回合）〈Over Charge 時效果提升〉",["10%","15%","20%","25%","30%"]],["中概率即死效果〈Over Charge 時概率提升〉",["60%","70%","80%","90%","100%"]]]},
+sk:[
+{n:"四枝之淺灘 A",ct:"8→7→6",fx:[["付與自身毅力狀態（1次・5回合）",[1000,1150,1300,1450,1600,1750,1900,2050,2200,2500]],["付與HP越少攻擊力越高的狀態（3回合）",["20%+30%*(1-當前HP/最大HP)"]]]},
+{n:"避矢之加護 B",ct:"7→6→5",fx:[["付與自身回避狀態（3次）",["∅"]],["防禦力提升（3回合）",pc([8,8.8,9.6,10.4,11.2,12,12.8,13.6,14.4,16])]]},
+{n:"重整旗鼓 C",ct:"7→6→5",fx:[["解除自身的弱化狀態",["∅"]],["HP回復",[500,600,700,800,900,1000,1100,1200,1300,1500]]]}
+],
+p:"畫師：武內崇<br>聲優：神奈延年<br>稀有度：3星<br>職階：Lancer<br>屬性：秩序・中庸<br>副屬性：天<br>性別：男性<br><br>凱爾特神話的光之子，以魔槍「刺穿死棘之槍」（Gáe Bolg）著名。"},
+scathach:{t:"斯卡薩哈",tag:"Lancer",meta:{no:70,jp:"スカサハ",en:"Scáthach",cards:"QQABB",atk:11375,hp:14825,src:"期間限定"},alias:"師匠,师匠,斯卡哈,斯卡薩哈,斯卡萨哈,Scathach,Scáthach,影之國女王",img:["images/斯卡哈灵基再临Ⅲ_1.png","images/斯卡哈灵基再临Ⅲ.png"],voice:"audio/070di_np.mp3",np:{n:"貫穿死翔之槍",en:"Gáe Bolg Alternative",rank:"B+",type:"對人寶具",card:"Quick",fx:[["（500%機率）付與敵方單體眩暈狀態（1回合）",["∅"]],["對敵方單體發動超強大的攻擊〈寶具升級效果提升〉",["1600%","2000%","2200%","2300%","2400%"]],["中概率即死效果〈Over Charge 時概率提升〉",["60%","70%","80%","90%","100%"]]]},
+sk:[
+{n:"魔境的智慧 A+",ct:"7→6→5",fx:[["（80%機率）自身的暴擊威力一定機率提升（3回合）",pc([30,32,34,36,38,40,42,44,46,50])],["（80%機率）暴擊星集中度一定機率提升（3回合）",pc([300,320,340,360,380,400,420,440,460,500])],["付與迴避狀態（1回合）",["∅"]]]},
+{n:"原初之盧恩",ct:"8→7→6",fx:[["己方單體的 Quick 指令卡性能提升（1回合）",pc([30,32,34,36,38,40,42,44,46,50])],["被強化成功率提升（3回合）",pc([10,11,12,13,14,15,16,17,18,20])],["NP增加",["20%"]]]},
+{n:"弒神 EX",ct:"7→6→5",fx:[["付與自身對〔神性〕特攻狀態（3回合）",pc([50,55,60,65,70,75,80,85,90,100])],["付與對〔死靈〕特攻狀態（3回合）",pc([50,55,60,65,70,75,80,85,90,100])],["付與「攻擊時，自身NP增加」的狀態（3次・3回合）",["20%"]]]}
+],
+p:"畫師：Koyama Hirokazu<br>聲優：能登麻美子<br>稀有度：5星<br>職階：Lancer<br>屬性：中立・善<br>副屬性：星<br>性別：女性<br><br>凱爾特・阿爾斯特傳說中的戰士與女王，是影之國的女王與守門人，也是庫·丘林的老師。"},
+
+medusa:{t:"美杜莎",tag:"Rider",meta:{no:23,jp:"メドゥーサ",en:"Medusa",cards:"QQAAB",atk:7200,hp:8937,src:"常駐"},alias:"R姊,R姐,Rider姐,美杜莎,梅杜莎,Medusa,蛇髮女妖",img:["images/美杜莎-卡面4_1.png","images/美杜莎-卡面4.png"],voice:"audio/023di_np.mp3",np:{n:"騎英之韁繩",en:"Bellerophon",rank:"A+",type:"對軍寶具",card:"Quick",fx:[["對敵方全體發動強大的攻擊〈寶具升級效果提升〉",["800%","1000%","1100%","1150%","1200%"]],["暴擊發生率下降（3回合）",["20%"]],["己方全體暴擊星發生率提升（3回合）〈Over Charge 時效果提升〉",["50%","62.5%","75%","87.5%","100%"]]]},
+sk:[
+{n:"魔眼 A+",ct:"8→7→6",fx:[["概率令敵方單體獲得無法行動狀態（1回合）",pc([50,55,60,65,70,75,80,85,90,100])]]},
+{n:"蛇怪變生 B",ct:"7→6→5",fx:[["自身的攻擊力提升（3回合）",pc([10,12,14,16,18,20,22,24,26,30])],["暴擊威力提升（3回合）",pc(L)],["付與對〔無法行動〕特攻狀態（3回合）",pc([30,32,34,36,38,40,42,44,46,50])]]},
+{n:"解血神殿 B",ct:"8→7→6",fx:[["自身NP增加",["20%"]],["NP獲得量提升（3回合）",pc(L)]]}
+],
+p:"畫師：武內崇<br>聲優：淺川悠<br>稀有度：3星<br>職階：Rider<br>屬性：混沌・善<br>副屬性：地<br>性別：女性<br><br>希臘神話中的蛇髮女妖，擁有能石化對手的魔眼，戰鬥時會騎乘天馬。"},
+sanzang:{t:"三藏法師",tag:"Caster",alias:"三藏,玄奘,玄奘三藏,Sanzang,Xuanzang,唐僧",meta:{no:113,jp:"玄奘三蔵",en:"Xuanzang Sanzang",cards:"QAAAB",atk:11658,hp:12965,src:"常駐"},img:["images/玄奘三藏4_1.png","images/玄奘三藏4.png"],voice:"audio/113di_np.mp3",np:{n:"五行山·釋迦如來掌",en:"Gogyousan Shakanyoraishou",rank:"B+",type:"對軍・對城寶具",card:"Buster",fx:[["對敵方單體發動超強大的無視防禦力攻擊〈寶具升級效果提升〉",["800%","1000%","1100%","1150%","1200%"]],["暴擊發生率大幅下降（1回合）〈Over Charge 時效果提升〉",["80%","90%","100%","110%","120%"]]]},
+sk:[
+{n:"高速誦經 A",ct:"9→8→7",fx:[["自身NP中幅增加",pc([50,53,56,59,62,65,68,71,74,80])],["寶具威力提升（1回合）",pc([10,11,12,13,14,15,16,17,18,20])]]},
+{n:"誘妖紅顏 A+",ct:"7→6→5",fx:[["付與自身目標集中狀態（1回合）",["300%"]],["付與被傷害減免狀態（1回合）",[500,600,700,800,900,1000,1100,1200,1300,1500]],["己方全體的攻擊力提升（3回合）",pc([10,11,12,13,14,15,16,17,18,20])]]},
+{n:"三藏的教誨 A",ct:"7→6→5",fx:[["己方全體NP獲得量提升（3回合）",pc([10,12,14,16,18,20,22,24,26,30])],["暴擊星發生率提升（3回合）",pc([10,12,14,16,18,20,22,24,26,30])],["付與弱化無效狀態（1回合）",["∅"]]]}
+],
+p:"畫師：Okazaki Takeshi<br>聲優：小松未可子<br>稀有度：5星<br>職階：Caster<br>屬性：秩序・善<br>副屬性：人<br>性別：女性<br><br>以玄奘三藏為原型的魔術師，與《西遊記》取經的故事有關。"},
+semiramis:{t:"賽彌拉彌斯",tag:"Assassin",alias:"女帝,塞弥拉弥斯,賽米拉米斯,Semiramis,亞述女帝",meta:{no:199,jp:"セミラミス",en:"Semiramis",cards:"QAAAB",atk:11309,hp:13266,src:"期間限定"},img:"images/塞弥拉弥斯立绘1.png",voice:"audio/塞弥拉弥斯-召唤.mp3",np:{n:"虛榮的空中庭園",en:"Hanging Gardens of Babylon",rank:"EX",type:"對界寶具",card:"Buster",fx:[["自身寶具威力提升（1回合）〈Over Charge 時效果提升〉",["10%","20%","30%","40%","50%"]],["對敵方全體發動強大的攻擊〈寶具升級效果提升〉",["400%","500%","550%","575%","600%"]],["己方全體防禦力提升（3回合）",["20%"]],["強化解除耐性提升（1回合）",["100%"]]]},
+sk:[
+{n:"使魔（鳩） D",ct:"7→6→5",fx:[["自身的NP增加",pc(L)],["敵方全體弱化耐性下降（1回合）",pc([30,32,34,36,38,40,42,44,46,50])]]},
+{n:"二重召喚 B",ct:"7→6→5",fx:[["自身的NP獲得量提升（3回合）",pc([20,22,24,26,28,30,32,34,36,40])],["付與自身打消對〔Caster〕職階相性不利的狀態（3回合）",["∅"]]]},
+{n:"驕慢王之美酒 A",ct:"8→7→6",fx:[["付與敵方全體毒狀態（3回合）",[500,550,600,650,700,750,800,850,900,1000]],["Buster 指令卡性能下降（3回合）",pc([30,32,34,36,38,40,42,44,46,50])],["付與自身對〔毒〕特攻狀態（3回合）",pc([30,32,34,36,38,40,42,44,46,50])],["付與「攻擊造成傷害時，付與對象毒狀態（3回合）」的狀態（3回合）",[1000]]]}
+],
+p:"畫師：Konoe Otsugu<br>聲優：真堂圭<br>稀有度：5星<br>職階：Assassin<br>屬性：秩序・惡<br>副屬性：地<br>性別：女性<br><br>以傳說中的亞述女王為原型的暗殺者，與空中花園的傳說相關。"},
+kintoki:{t:"坂田金時",tag:"Berserker",meta:{no:51,jp:"坂田金時",en:"Sakata Kintoki",cards:"QABBB",atk:12712,hp:12150,src:"期間限定"},alias:"金時,金时,坂田金时,金太郎,Kintoki,Sakata Kintoki",img:"images/kintokii.png",voice:"audio/kintoki.mp3",np:{n:"黃金衝擊",en:"Golden Spark",rank:"C",type:"對人寶具",card:"Buster",fx:[["對敵方單體發動超強大的無視防禦力攻擊〈寶具升級效果提升〉",["800%","1000%","1100%","1150%","1200%"]],["中概率付與眩暈狀態（1回合）〈Over Charge 時效果提升〉",["50%","62.5%","75%","87.5%","100%"]],["Buster 攻擊耐性下降（2回合）",["30%"]]]},
+sk:[
+{n:"怪力 A+",ct:"7→6→5",fx:[["自身的攻擊力大幅提升（1回合）",pc([30,32,34,36,38,40,42,44,46,50])]]},
+{n:"動物會話 C",ct:"8→7→6",fx:[["自身的NP增加",pc([30,32,34,36,38,40,42,44,46,50])]]},
+{n:"天性的肉體 A",ct:"7→6→5",fx:[["自身的攻擊弱化耐性提升（3回合）",pc([60,66,72,78,84,90,96,102,108,120])],["HP大回復",[1000,1200,1400,1600,1800,2000,2200,2400,2600,3000]]]}
+],
+p:"畫師：本庄雷太<br>聲優：遊佐浩二<br>稀有度：5星<br>職階：Berserker<br>屬性：秩序・善<br>副屬性：人<br>性別：男性<br><br>以平安時代武士坂田金時（金太郎）為原型的狂戰士，與源賴光麾下的四天王有關。"},
+
+nobunaga:{t:"魔王信長",tag:"Avenger",meta:{no:250,jp:"魔王信長",en:"Demon King Nobunaga",cards:"QABBB",atk:12641,hp:11761,src:"期間限定"},alias:"信長,織田信長,织田信长,魔王,第六天魔王,Nobunaga,Oda Nobunaga,Demon King Nobunaga",img:"images/织田信长(Avenger)一破.png",voice:"audio/信長寶具4.mp3",np:{n:"波旬變生·三千大千天魔王",en:"Pāpīyas Reborn, Demon King of the Myriad Heavens",rank:"A-",type:"對神寶具",card:"Buster",fx:[["解除敵方全體〔神性〕特性敵人的防禦強化狀態",["∅"]],["對敵方全體發動強大的攻擊〈寶具升級效果提升〉",["300%","400%","450%","475%","500%"]],["對〔神性〕特攻〈Over Charge 時特攻威力提升〉",["150%","162.5%","175%","187.5%","200%"]],["付與敵方全體燒傷狀態（5回合）",[1000]]]},
+sk:[
+{n:"是非もなし A-",ct:"7→6→5",fx:[["自身的攻擊力提升〔初始值〕（3回合）",pc([20,21,22,23,24,25,26,27,28,30])],["　每回合追加的攻擊力提升量",pc([10,11,12,13,14,15,16,17,18,20])],["付與炎上場地（3回合）",["∅"]],["付與自身燒傷狀態〔弱化〕（3回合）",[1000]]]},
+{n:"夢幻の如く B++",ct:"8→7→6",fx:[["付與自身無敵狀態（1回合）",["∅"]],["強化解除耐性提升（1回合）",pc([50,55,60,65,70,75,80,85,90,100])],["僅在〔炎上〕場地上時，付與對〔天〕之力特攻狀態（3回合）",pc([30,32,34,36,38,40,42,44,46,50])]]},
+{n:"第六天魔王 EX",ct:"7→6→5",fx:[["付與每回合獲得暴擊星的狀態（3回合）",[5,6,6,7,7,8,8,9,9,10]],["自身的NP增加",pc(L)],["僅在〔炎上〕場地上時，Buster 指令卡性能提升（3回合）",pc(L)]]}
+],
+p:"畫師：pako<br>聲優：釘宮理惠<br>稀有度：5星<br>職階：Avenger<br>屬性：混沌・中庸<br>副屬性：地<br>性別：不明<br><br>以戰國武將織田信長為原型的復仇者，是被後世塑造成「魔王」姿態的信長。寶具能將自身變生為毀壞神佛的真正魔王。"},
+
+jeanne:{t:"貞德",tag:"Ruler",meta:{no:59,jp:"ジャンヌ・ダルク",en:"Jeanne d'Arc",cards:"QQAAB",atk:9593,hp:16500,src:"常駐"},alias:"貞德,贞德,聖女貞德,圣女贞德,聖女,Jeanne,Jeanne d'Arc,Joan of Arc,裁定者貞德",img:"images/jeanne_ruler.png",voice:"audio/貞德.mp3",np:{n:"吾主在此",en:"Luminosité Eternelle",rank:"A",type:"結界寶具",card:"Arts",fx:[["付與己方全體無敵狀態（1回合）",["∅"]],["己方全體防禦力提升（3回合）",["5%","10%","15%","20%","25%"]],["解除己方全體的弱化狀態",["∅"]],["付與己方全體每回合HP回復狀態（2回合）〈Over Charge 時效果提升〉",[1000,1500,2000,2500,3000]]]},
+sk:[
+{n:"啟示 A",ct:"8→7→6",fx:[["己方全體的 Arts 指令卡性能提升（3回合）",pc([10,11,12,13,14,15,16,17,18,20])],["己方全體的NP增加",pc([10,11,12,13,14,15,16,17,18,20])],["付與每回合獲得暴擊星的狀態（3回合）",[5,6,7,8,9,10,11,12,13,15]]]},
+{n:"聖光的復權 A",ct:"7→6→5",fx:[["敵方單體的寶具威力下降（1回合）",pc([15,16.5,18,19.5,21,22.5,24,25.5,27,30])],["敵方單體的防禦力下降（1回合）",pc([10,11,12,13,14,15,16,17,18,20])],["敵方單體的防禦力下降（3回合）",pc([20,21,22,23,24,25,26,27,28,30])]]},
+{n:"神明裁決 A",ct:"8→7→6",fx:[["概率令敵方單體〔從者〕獲得無法行動狀態（1回合）",pc([70,75,80,85,90,95,100,105,110,120])]]}
+],
+p:"畫師：武內崇<br>聲優：坂本真綾<br>稀有度：5星<br>職階：Ruler<br>屬性：秩序・善<br>副屬性：星<br>性別：女性<br><br>在百年戰爭中拯救法國的聖女，以「裁定者」職階現界。以旗幟守護同伴，是擅長防禦與輔助的從者。"},
+mikocer:{t:"凱特·庫·米可科爾",tag:"Pretender",meta:{no:392,en:"Cait Cu MikoCer",cards:"QAABB",atk:9831,hp:11506,src:"期間限定"},alias:"芭萬·希,芭萬希,芭万·希,妖精騎士崔斯坦,妖精騎士,崔斯坦,泳裝妖崔,妖崔,米可科爾,Baobhan Sith,Cait Cu MikoCer,MikoCer",img:"images/baobhan_sith.png",voice:"audio/baobhan_sith.mp3",np:{n:"祝賀躍祭",en:"Easter Failnaught",rank:"A",type:"對界寶具",card:"Buster",fx:[["自身的 Buster 指令卡性能提升（1回合）〈Over Charge 時效果提升〉",["20%","25%","30%","35%","40%"]],["對敵方全體發動強大的攻擊〈寶具升級效果提升〉",["300%","400%","450%","475%","500%"]],["對〔人〕屬性特攻",["150%"]],["付與每回合HP回復狀態（3回合）",[1000]],["付與每回合NP獲得狀態（3回合）",["10%"]],["付與每回合獲得暴擊星狀態（3回合）",[10]],["付與敵方全體詛咒狀態（3回合）",[2000]],["付與敵方全體毒狀態（3回合）",[2000]],["敵方全體攻擊力下降（1回合）",["50%"]]]},
+sk:[
+{n:"米可諾斯☆米可科爾 EX",ct:"9→8→7",fx:[["己方全體的攻擊力提升（3回合）",pc([10,11,12,13,14,15,16,17,18,20])],["己方全體的防禦力提升（3回合）",pc([10,11,12,13,14,15,16,17,18,20])],["可解除的〔每回合回覆HP·每回合獲得NP·每回合獲得暴擊星〕狀態的剩餘回合數延長3回合",["∅"]],["敵方全體可解除的〔毒·詛咒·灼傷〕狀態的剩餘回合數延長3回合",["∅"]]]},
+{n:"雨之國的繼承者 EX",ct:"8→7→6",fx:[["解除敵方單體的強化狀態",["∅"]],["敵方單體的弱化耐性下降（3回合）",pc([20,21,22,23,24,25,26,27,28,30])],["敵方單體的暴擊發生率下降（3回合）",pc([20,21,22,23,24,25,26,27,28,30])],["敵方單體的NP獲得量下降（2回合）",pc([20,21,22,23,24,25,26,27,28,30])],["付與每回合獲得NP的狀態（3回合）",["∅"]]]},
+{n:"米可諾斯之錘 B",ct:"8→7→6",fx:[["己方全體的寶具威力提升（3回合）",pc([10,11,12,13,14,15,16,17,18,20])],["己方全體獲得暴擊星",[5,6,7,8,9,10,11,12,13,15]],["〔擁有「神之怒」狀態者〕額外寶具威力提升（3回合）",pc([10,11,12,13,14,15,16,17,18,20])],["〔擁有「神之怒」狀態者〕NP增加",["20%"]]]}
+],
+p:"畫師：Mochizuki Kei<br>聲優：和氣杏未<br>稀有度：4星<br>職階：Pretender<br>屬性：混沌・惡<br>副屬性：地<br>性別：女性<br><br>泳裝姿態的妖精騎士崔斯坦（芭萬·希），以「Pretender」職階現界的期間限定從者。"},
+earth:{t:"愛爾奎特·布倫史塔德",tag:"MoonCancer",meta:{no:351,jp:"アルクェイド・ブリュンスタッド",en:"Arcueid Brunestud",cards:"QAABB",atk:11601,hp:14175,src:"期間限定"},alias:"地球公主,地球,原型地球,原型：地球,阿爾克,愛爾奎特,爱尔奎特,Arcueid,Archetype:Earth,Archetype Earth,アルクェイド,アーキタイプ:アース",img:"images/Archetype_Earth.png",voice:"audio/SV351_0_升级1.mp3",np:{n:"大理石幻想",en:"Marble Phantasm",rank:"EX",type:"—",card:"Buster",fx:[["將場地變為〔千年城〕（3回合）",["∅"]],["對敵方全體發動強大的攻擊〈寶具升級效果提升〉",["300%","400%","450%","475%","500%"]],["對〔混沌〕特攻",["150%","175%","187.5%","193.8%","200%"]],["自身以外擁有〔活在當下的人類〕特性的己方 NP 增加〈Over Charge 時效果提升〉",["20%","25%","30%","35%","40%"]]]},
+sk:[
+{n:"虹之魔眼 A",ct:"8→7→6",fx:[["敵方全體技能封印（1回合）",["∅"]],["敵方全體防禦力下降（3回合）",pc([10,11,12,13,14,15,16,17,18,20])],["自身的攻擊力提升（3回合）",pc(L)]]},
+{n:"星之吐息 C",ct:"9→8→7",fx:[["自身的NP增加",pc([50,55,60,65,70,75,80,85,90,100])],["自身的寶具威力提升（3回合）",pc([10,11,12,13,14,15,16,17,18,20])]]},
+{n:"Funny Vamp EX",ct:"8→7→6",fx:[["付與己方全體無敵狀態（1次・3回合）",["∅"]],["己方全體〔善〕屬性的強化解除耐性提升（1回合）",pc([50,55,60,65,70,75,80,85,90,100])],["僅在〔千年城〕場地上時，自身以外的己方全體NP增加",pc(L)]]}
+],
+p:"畫師：武內崇<br>聲優：長谷川育美<br>稀有度：5星<br>職階：MoonCancer<br>屬性：善<br>副屬性：星<br>性別：女性<br><br>《月姬》的真祖公主，以「原型：地球」之姿現界的月之癌。"},
+rasputin:{t:"格里戈里·拉斯普京",tag:"Alterego",meta:{no:369,jp:"グレゴリー・ラスプーチン",en:"Grigori Rasputin",cards:"QQAAB",atk:11107,hp:14107,src:"期間限定"},alias:"言峰綺禮,言峰绮礼,言峰神父,麻婆神父,麻婆,神父,拉斯普京,格里戈里,Rasputin,Grigori Rasputin,Kotomine Kirei,Kirei,Gregori Rasputin",img:"images/rasputin.png",voice:"audio/rasputin.mp3",np:{n:"零れ氾く暗黒心臓",en:"Zazhiganiye, Aŋra Mainiiu",rank:"A",type:"—",card:"Arts",fx:[["對敵方全體發動強大的攻擊〈寶具升級效果提升〉",["450%","600%","675%","712.5%","750%"]],["對〔惡〕屬性特攻",["150%"]],["付與敵方全體燒傷狀態（3回合）",[1000]],["付與敵方全體詛咒狀態（3回合）",[1000]],["燒傷傷害提升（3回合）",["100%"]],["詛咒傷害提升（3回合）",["100%"]],["（60%機率）對〔善〕屬性敵方即死",["60%"]]]},
+sk:[
+{n:"信仰の加護（獨） A+",ct:"6→5→4",fx:[["己方單體的HP回復",[1000,1100,1200,1300,1400,1500,1600,1700,1800,2000]],["解除己方單體的弱化狀態",["∅"]],["自身的攻擊力提升（3回合）",pc(L)]]},
+{n:"悪心祝祭 A",ct:"8→7→6",fx:[["自身的NP增加",pc(L)],["自身的HP減少（不會因此死亡）",[2000]],["己方全體〔惡〕屬性的NP增加",pc([10,11,12,13,14,15,16,17,18,20])],["己方全體〔惡〕屬性的 Arts 指令卡性能提升（3回合）",pc([10,11,12,13,14,15,16,17,18,20])]]},
+{n:"死なずのバールー EX",ct:"9→8→7",fx:[["付與自身毅力狀態（3回合）",["∅"]],["毅力狀態中，己方全體的寶具威力提升",["20%"]],["付與自身目標集中狀態（3回合）",["∅"]]]}
+],
+p:"畫師：武內崇<br>聲優：中田讓治<br>稀有度：5星<br>職階：Alterego<br>屬性：秩序・惡<br>副屬性：地<br>性別：男性<br><br>以「格里戈里·拉斯普京」之名現界的 Alterego，外型是言峰綺禮（麻婆神父）。"},
+aoko:{t:"蒼崎青子",tag:"Foreigner",meta:{no:413,jp:"蒼崎青子",en:"Aoko Aozaki",cards:"QAABB",atk:11319,hp:14250,src:"期間限定"},alias:"青子,苍崎青子,蒼崎青子,魔法使,青子姐,Aoko,Aoko Aozaki,Aozaki Aoko",img:"images/aoko.png",voice:"audio/aoko.mp3",np:{n:"逆行銀河・赤方偏移",en:"Redshift",rank:"—",type:"—",card:"Arts",fx:[["變身為「Super 青子」（狀態、技能、寶具、配卡皆改變）",["∅"]],["自身的 Buster 指令卡性能・EX 攻擊提升",["20%","27.5%","35%","42.5%","50%"]],["自身的暴擊威力提升（3回合）〈Over Charge 時效果提升〉",["30%","40%","50%","60%","70%"]]]},
+sk:[
+{n:"魔彈裝填 B+",ct:"4→3→2",fx:[["獲得魔彈 5 發（上限 20 發）；每發魔彈提升自身攻擊力，Extra 攻擊會消耗全部魔彈",["∅"]],["自身的NP增加",["∅"]],["獲得暴擊星",["∅"]]]},
+{n:"魔術回路（自轉） A",ct:"9→8→7",fx:[["付與己方全體每回合獲得NP的狀態（3回合）",["∅"]],["付與己方全體每回合獲得暴擊星的狀態（3回合）",["∅"]]],note:"變身為 Super 形態時，這兩個效果會消失。"},
+{n:"その時代に、もう一度 EX",ct:"9→8→7",fx:[["己方全體的 Quick・Arts・Buster 指令卡性能提升",["∅"]],["己方全體的暴擊威力提升",["∅"]],["付與己方全體每回合HP回復狀態",["∅"]],["付與自身「主角」狀態（無效自身技能與寶具的缺點）",["∅"]]]}
+],
+p:"畫師：Koyama Hirokazu<br>聲優：戶松遙<br>稀有度：5星<br>職階：Foreigner<br>屬性：秩序・善<br>副屬性：星<br>性別：女性<br><br>《魔法使之夜》的魔法使，以 Foreigner 職階現界。使用寶具後可變身為「Super 青子」。"},
+roster:{t:"從者總覽",tag:"從者",p:"點選任一列可查看該從者的詳細資料。可依編號、ATK、HP 排序，或用職階與關鍵字篩選"},
+
+cards:{t:"指令卡",tag:"遊戲系統",p:"戰鬥以 Buster、Arts、Quick 三種指令卡構成。排出相同顏色或連鎖組合可獲得額外效果。",
+cc:[
+{n:"Buster（紅卡）",img:["images/imagesbuster.png","imagesbuster.png","images/buster.png"],p:"紅卡（Buster）是以高基礎傷害為核心的指令卡體系，兼具高難度爆發、暴擊輸出與高難周回的泛用性。"},
+{n:"Arts（藍卡）",img:["images/imagesarts.jfif","imagesarts.jfif","images/arts.jfif"],p:"藍卡（Arts）以高 NP 回收、靈活的 NP 分配與穩定的寶具連發著稱，適合周回刷關與高難度持久戰。"},
+{n:"Quick（綠卡）",img:["images/imagesquick.jfif","imagesquick.jfif","images/quick.jfif"],p:"綠卡（Quick）主打打星（產出暴擊星）、暴擊輸出與連發回充，但基礎傷害倍率較低，整體環境長期受藍卡連發與紅卡高爆發壓制。(賤̵喔不是)"}
+]},
+np:{t:"寶具",tag:"遊戲系統",p:"從者的必殺技。累積 NP 計量表後即可發動，各寶具效果依從者而異。",
+cch:"寶具範例",ccBig:1,
+cc:[
+{n:"永久閉鎖的理想鄉（永久に閉ざされた理想郷／Garden of Avalon）｜梅林（Caster）",img:["images/merlin_np.png"],p:"階級：C ｜ 種別：對人寶具 ｜ 寶具 Lv.2／5 ｜ 配卡：Quick・Arts・Arts・Arts・Buster。對己方全體付與每回合HP回復狀態〔Lv.2〕（5回合）＆每回合NP獲得狀態（5回合）＋對自身付與每回合獲得暴擊星狀態（5回合）〈Over Charge 時效果提升〉"}
+]},
+bond:{t:"羈絆",tag:"遊戲系統",p:"與從者共同戰鬥累積羈絆等級，可解鎖更多劇情與獎勵。"},
+event:{t:"特異點簡介",tag:"活動資訊",p:"第一部劇情中，迦勒底為修正歷史而前往七個特異點。以下為各特異點的簡介。",
+lh:"第一～第七特異點",
+list:[
+{n:"第一特異點　邪龍百年戰爭 奧爾良（邪竜百年戦争 オルレアン）",s:"AD.1431 ｜ 法國",p:"百年戰爭末期的法國。傳聞已被處決的聖女貞德復活，並率領龍群四處作亂。迦勒底前往調查，遇上黑化的貞德（Jeanne d'Arc〔Alter〕）與邪龍法夫納（Fafnir），幕後黑手是吉爾·德·萊斯（Caster）。"},
+{n:"第二特異點　永續狂氣帝國 Septem（永続狂気帝国 セプテム）",s:"AD.60 ｜ 羅馬帝國",p:"尼祿·克勞狄烏斯統治下的羅馬。迦勒底與尼祿協力，對抗神祕的「連合羅馬帝國」與歷代皇帝的軍勢。主要敵人包括神祖羅慕路斯、雷夫·萊諾爾（魔神柱 Flauros）與阿爾泰拉。"},
+{n:"第三特異點　封鎖終局四海 Okeanos（封鎖終局四海 オケアノス）",s:"AD.1573 ｜ 大海",p:"以大海為舞台的特異點，海上只有零星小島。迦勒底與海盜德雷克會合，並與黑鬍子一夥交手；伊阿宋等人謀劃奪取歐律阿勒，幕後的美狄亞·莉莉與魔神柱 Forneus 是最終敵人。"},
+{n:"第四特異點　死界魔霧都市 倫敦（死界魔霧都市 ロンドン）",s:"AD.1888 ｜ 英國・倫敦",p:"被濃厚魔霧籠罩的 19 世紀倫敦。迦勒底在調查魔霧來源的過程中，逐步揭開真正的幕後黑手。"},
+{n:"第五特異點　北美神話大戰 E Pluribus Unum（北米神話大戦 イ・プルーリバス・ウナム）",s:"AD.1783 ｜ 北美大陸",p:"北美大陸上，凱爾特神話的英靈軍團與以愛迪生為首的美利堅軍隊展開戰爭。這個特異點與第二部的劇情有所關聯。"},
+{n:"第六特異點　神聖圓桌領域 Camelot（神聖円卓領域 キャメロット）",s:"AD.1273 ｜ 聖地",p:"在聖地建立的聖都 Camelot，由「獅子王」率領圓桌騎士統治。迦勒底與貝狄威爾同行，前去挑戰聖都；最終戰中瑪修展開了真名解放的寶具。"},
+{n:"第七特異點　絕對魔獸戰線 Babylonia（絶対魔獣戦線 バビロニア）",s:"BC.2655 ｜ 美索不達米亞",p:"古代美索不達米亞，英雄王吉爾伽美什統治的烏魯克一帶。魔獸侵襲大地，迦勒底與當地的英靈們一同對抗威脅人類的災厄。"}
+]},
+summon:{t:"概念禮裝",tag:"活動資訊",p:"像武器一樣的東西，可以裝備給各個從者",
+cch:"概念禮裝範例",ccBig:1,
+cc:[
+{n:"「いざ、尋常に川中島!?」（活動限定概念禮裝）",img:["images/ce_kawanakajima.webp"],p:"『ぐだぐだぷにぷにウォーズ!』活動限定。插畫角色：長尾景虎／武田信玄（武田晴信）。效果：自身的 Arts 指令卡性能 8%〔10%〕提升＆Buster 指令卡性能 8%〔10%〕提升＆Extra Attack 指令卡性能 30%〔50%〕提升＆以 NP 30%〔50%〕充能的狀態開始戰鬥；＋於『ぐだぐだぷにぷにウォーズ!』中，自身的攻擊威力 100%〔200%〕提升；＋本活動中，GUNMA 溫泉點數的掉落獲得量 30%〔60%〕增加。※〔〕內為最大解放時的效果。"},
+{n:"偽りの誓約",img:["images/ce_itsuwari.jpg"],p:"4星概念禮裝。效果：付與自身每回合獲得 NP 4%〔5%〕的狀態＆Quick 指令卡性能 3%〔5%〕提升＆Arts 指令卡性能 3%〔5%〕提升＆NP 獲得量 3%〔5%〕提升。※〔〕內為最大解放時的效果。"}
+]},
+about:{t:"關於本站",tag:"站務",p:"本站為練習作業用的非官方粉絲網站，資料不足或有雷同的部分請多多包涵。"}
+};
+
+function strip(h){return String(h||"").replace(/<[^>]*>/g,"")}
+function norm(x){return strip(x).toLowerCase().replace(/\s+/g,"")}
+function find(q){
+  q=norm(q);if(!q)return [];
+  var hit=[],rest=[];
+  Object.keys(D).forEach(function(k){
+    if(k==="home"||k==="roster")return;
+    var d=D[k],name=norm(d.t+","+(d.alias||"")+","+k+","+d.tag);
+    if(name.indexOf(q)>=0){hit.push(k)}
+    else if(norm(d.p).indexOf(q)>=0){rest.push(k)}
+  });
+  return hit.concat(rest);
+}
+
+var view=document.getElementById("view");
+
+/* ===== 從者總覽 ===== */
+var CLS=["Saber","Archer","Lancer","Rider","Caster","Assassin","Berserker","Ruler","Avenger","Alterego","Foreigner","Pretender","MoonCancer"];
+var CLSZH={Saber:"劍士",Archer:"弓兵",Lancer:"槍兵",Rider:"騎兵",Caster:"魔術師",Assassin:"暗殺者",Berserker:"狂戰士",Ruler:"裁定者",Avenger:"復仇者"};
+function E(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function pf(d,label){var m=String(d.p||"").match(new RegExp(label+"：([^<]*)"));return m?m[1].trim():""}
+function loadImg(im,list){var u=[].concat(list),i=0;im.onerror=function(){i++;if(i<u.length){im.src=u[i]}else{im.style.visibility="hidden"}};im.src=u[0]}
+function rosterRows(){
+  var rows=[];
+  Object.keys(D).forEach(function(k,idx){
+    var d=D[k];if(CLS.indexOf(d.tag)<0)return;
+    var m=d.meta||{},hit=m.hit||"";
+    if(!hit&&d.np&&d.np.fx){var t=d.np.fx.map(function(f){return f[0]}).join("");var h=t.match(/對敵方(全體|單體)/);hit=h?h[1]:""}
+    rows.push({k:k,idx:idx,d:d,no:m.no==null?null:m.no,jp:m.jp||"",en:m.en||"",
+      star:(pf(d,"稀有度").match(/\d/)||[""])[0],card:d.np?d.np.card:"",hit:hit,cards:m.cards||"",
+      sn:(pf(d,"稀有度").match(/\d/)?+pf(d,"稀有度").match(/\d/)[0]:null),cls:d.tag,attr:pf(d,"副屬性"),src:m.src||"",atk:m.atk==null?null:m.atk,hp:m.hp==null?null:m.hp});
+  });
+  return rows;
+}
+function renderRoster(view){
+  var all=rosterRows(),st={key:"no",dir:1,q:"",cls:""};
+  var SORTS=[["no",1,"編號升序"],["no",-1,"編號降序"],["atk",1,"ATK升序"],["atk",-1,"ATK降序"],["hp",1,"HP升序"],["hp",-1,"HP降序"],["sn",1,"星數升序"],["sn",-1,"星數降序"]];
+  var rb=E("div","rb"),btns=[];
+  SORTS.forEach(function(s){
+    var b=E("button",null,s[2]);btns.push(b);
+    b.onclick=function(){st.key=s[0];st.dir=s[1];draw()};
+    rb.appendChild(b);
+  });
+  var rf=E("div","rf"),inp=E("input"),sel=E("select");
+  inp.type="search";inp.placeholder="搜尋從者（編號／名字／別名）";
+  sel.appendChild(Object.assign(E("option"),{value:"",textContent:"全部職階"}));
+  CLS.forEach(function(c){sel.appendChild(Object.assign(E("option"),{value:c,textContent:CLSZH[c]?CLSZH[c]+" "+c:c}))});
+  inp.oninput=function(){st.q=inp.value;draw()};
+  sel.onchange=function(){st.cls=sel.value;draw()};
+  rf.appendChild(inp);rf.appendChild(sel);
+  var rc=E("div","rc"),wrap=E("div","tw");
+  view.appendChild(rb);view.appendChild(rf);view.appendChild(rc);view.appendChild(wrap);
+  function cell(tr,node,cls){var td=E("td",cls||null);if(typeof node==="string")td.textContent=node;else if(node)td.appendChild(node);tr.appendChild(td);return td}
+  function badges(str){var f=document.createDocumentFragment();str.split("").forEach(function(c){f.appendChild(E("span","cb c"+c,c))});return f}
+  function draw(){
+    btns.forEach(function(b,i){b.className=(SORTS[i][0]===st.key&&SORTS[i][1]===st.dir)?"on":""});
+    var q=norm(st.q);
+    var rows=all.filter(function(r){
+      if(st.cls&&r.cls!==st.cls)return false;
+      if(!q)return true;
+      return norm([r.no,r.d.t,r.jp,r.en,r.d.alias||"",r.k].join(",")).indexOf(q)>=0;
+    });
+    rows.sort(function(a,b){
+      var x=a[st.key],y=b[st.key];
+      if(x==null&&y==null)return a.idx-b.idx;
+      if(x==null)return 1;if(y==null)return -1;
+      return x===y?a.idx-b.idx:(x-y)*st.dir;
+    });
+    rc.textContent="共 "+rows.length+" 條";
+    wrap.innerHTML="";
+    var t=E("table","rt"),hr=E("tr");
+    ["編號","頭像","姓名","寶具","職階","配卡","屬性","獲取途徑","滿級ATK","滿級HP"].forEach(function(h){hr.appendChild(E("th",null,h))});
+    t.appendChild(hr);
+    if(!rows.length){var tr0=E("tr"),td0=E("td",null,"找不到符合條件的從者");td0.colSpan=10;tr0.appendChild(td0);t.appendChild(tr0)}
+    rows.forEach(function(r){
+      var tr=E("tr","r");tr.onclick=function(){show(r.k)};
+      cell(tr,r.no==null?"—":String(r.no));
+      var av=E("div","av");
+      if(r.d.img){var im=E("img");im.alt=r.d.t;loadImg(im,r.d.img);av.appendChild(im)}
+      if(r.star)av.appendChild(E("span","st",new Array(+r.star+1).join("★")));
+      cell(tr,av);
+      var nm=E("div","nm");nm.appendChild(E("b",null,r.d.t));
+      if(r.jp)nm.appendChild(E("small",null,r.jp));
+      if(r.en)nm.appendChild(E("small",null,r.en));
+      cell(tr,nm);
+      var np=document.createDocumentFragment();
+      if(r.card){np.appendChild(E("span","cb c"+r.card.charAt(0),r.card.charAt(0)));if(r.hit)np.appendChild(E("span","hit",r.hit))}else np.appendChild(E("span","dim","—"));
+      cell(tr,np);
+      cell(tr,r.cls);
+      cell(tr,r.cards?badges(r.cards):E("span","dim","—"));
+      cell(tr,r.attr||"—");
+      cell(tr,r.src||"—");
+      cell(tr,r.atk==null?"—":r.atk.toLocaleString("en-US"));
+      cell(tr,r.hp==null?"—":r.hp.toLocaleString("en-US"));
+      t.appendChild(tr);
+    });
+    wrap.appendChild(t);
+  }
+  draw();
+}
+
+function show(k){
+  var d=D[k]||D.home;
+  view.innerHTML="<span class='tag'></span><h2></h2><p></p>";
+  view.querySelector(".tag").textContent=d.tag;
+  view.querySelector("h2").textContent=d.t;
+  view.querySelector("p").innerHTML=d.p;
+
+  /* 圖片：有 img 欄位才顯示，載入失敗就自動隱藏 */
+  if(d.img){
+    var im=document.createElement("img");
+    im.className="pic";
+    im.alt=d.t;
+    var u=[].concat(d.img),i=0;
+    im.onerror=function(){i++;if(i<u.length){im.src=u[i]}else{im.style.display="none"}};
+    im.src=u[0];
+    view.insertBefore(im,view.querySelector("p"));
+  }
+
+  /* 語音：有 voice 欄位才顯示播放器 */
+  if(d.voice){
+    var au=document.createElement("audio");
+    au.controls=true;
+    au.preload="none";
+    au.src=d.voice;
+    au.style.width="100%";
+    au.style.margin="4px 0 12px";
+    view.insertBefore(au,view.querySelector("p"));
+  }
+
+  function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function tbl(heads,fx,hi){
+    var w=mk("div","tw"),t=mk("table","tb"),r=mk("tr");
+    heads.forEach(function(h){r.appendChild(mk("th",null,h))});
+    t.appendChild(r);
+    fx.forEach(function(f){
+      r=mk("tr");var c=mk("td","lb",f[0]);c.colSpan=heads.length;r.appendChild(c);t.appendChild(r);
+      r=mk("tr");
+      if(f[1].length===1){c=mk("td",null,f[1][0]);c.colSpan=heads.length;r.appendChild(c)}
+      else f[1].forEach(function(v,i){r.appendChild(mk("td",hi.indexOf(i)>=0?"hi":null,v))});
+      t.appendChild(r);
+    });
+    w.appendChild(t);return w;
+  }
+  if(d.np){
+    var n=d.np;
+    view.appendChild(mk("h3","sec","寶具"));
+    var b=mk("div","sk");
+    b.appendChild(mk("div","skh",n.n+"（"+n.en+"）"));
+    b.lastChild.appendChild(mk("small",null,n.card+"｜"+n.rank+"｜"+n.type));
+    b.appendChild(tbl(["寶1","寶2","寶3","寶4","寶5"],n.fx,[]));
+    view.appendChild(b);
+  }
+  if(d.sk){
+    view.appendChild(mk("h3","sec","技能"));
+    var H=["Lv1","Lv2","Lv3","Lv4","Lv5","Lv6","Lv7","Lv8","Lv9","Lv10"];
+    d.sk.forEach(function(k2,i){
+      var b=mk("div","sk");
+      b.appendChild(mk("div","skh","技能"+(i+1)+"：" +k2.n));
+      b.lastChild.appendChild(mk("small",null,"充能時間 "+k2.ct));
+      b.appendChild(tbl(H,k2.fx,[5,9]));
+      if(k2.note)b.appendChild(mk("p","note",k2.note));
+      view.appendChild(b);
+    });
+  }
+
+  if(d.cc){
+    view.appendChild(mk("h3","sec",d.cch||"三色指令卡"));
+    d.cc.forEach(function(c){
+      var r=mk("div","cc"+(d.ccBig?" big":"")),im=document.createElement("img");
+      var u=[].concat(c.img),i=0;im.alt=c.n;im.onerror=function(){i++;if(i<u.length){im.src=u[i]}else{im.style.display="none"}};im.src=u[0];
+      r.appendChild(im);
+      var b=mk("div");b.appendChild(mk("div","skh",c.n));b.appendChild(mk("div",null,c.p));
+      r.appendChild(b);view.appendChild(r);
+    });
+  }
+  if(d.list){
+    view.appendChild(mk("h3","sec",d.lh||"清單"));
+    d.list.forEach(function(x){
+      var b=mk("div","sk"),h=mk("div","skh",x.n);
+      if(x.s)h.appendChild(mk("small",null,x.s));
+      b.appendChild(h);b.appendChild(mk("div",null,x.p));view.appendChild(b);
+    });
+  }
+  if(k==="roster"){renderRoster(view)}
+  if(k==="home"){
+    var sb=mk("div","sb"),inp=document.createElement("input"),rs=mk("ul","rs");
+    inp.type="search";inp.placeholder="搜尋從者或關鍵字，例如：阿爾托莉雅、Saber、寶具";
+    function draw(){
+      rs.innerHTML="";
+      var q=inp.value.trim();if(!q)return;
+      var r=find(q);
+      if(!r.length){rs.appendChild(mk("li","none","找不到「"+q+"」"));return}
+      r.slice(0,8).forEach(function(key){
+        var li=mk("li",null,D[key].t);li.appendChild(mk("small",null,D[key].tag));
+        li.onclick=function(){show(key)};rs.appendChild(li);
+      });
+    }
+    inp.addEventListener("input",draw);
+    inp.addEventListener("keydown",function(e){
+      if(e.key==="Enter"){var r=find(inp.value);if(r.length)show(r[0]);else draw()}
+    });
+    sb.appendChild(inp);sb.appendChild(rs);view.appendChild(sb);
+    var g=document.createElement("div");g.className="grid";
+    [["【公式】Fate/Grand Order","https://x.com/fgoproject"],
+     ["Fate/GO 茹西教王的理想鄉","https://kazemai.github.io/fgo-vz/"],
+     ["FGO Wiki","https://fgo.wiki/w/%E9%A6%96%E9%A1%B5"],
+     ["Fate/Grand Order チャンネル","https://www.youtube.com/@FGOchannel"]].forEach(function(x){
+      var c=document.createElement("a");c.className="card";
+      c.href=x[1];c.target="_blank";c.rel="noopener noreferrer";
+      c.innerHTML="<b></b>";c.firstChild.textContent=x[0];
+      g.appendChild(c);
+    });
+    view.appendChild(g);
+    view.appendChild(mk("h3","sec","關於 FGO"));
+    ["《Fate/Grand Order》（簡稱 FGO）是以 TYPE-MOON 的 Fate 系列為基礎的手機遊戲，由 Delightworks 開發、Aniplex 營運，2015 年 7 月 30 日於日本推出。",
+     "玩家扮演人理保障機構「迦勒底」的御主，與從者瑪修·基列萊特一同前往被稱為「特異點」的各個時代，修正被扭曲的歷史。遊戲中可以召喚來自神話、傳說與歷史的英靈（從者），組成隊伍，以 Buster、Arts、Quick 三種指令卡進行回合制戰鬥，累積 NP 後發動寶具。"
+    ].forEach(function(t){view.appendChild(mk("p",null,t))});
+  }
+  try{location.hash=k}catch(e){}
+}
+
+document.querySelectorAll("#menu a[data-k]").forEach(function(a){
+  a.addEventListener("click",function(){
+    show(a.dataset.k);
+    if(document.activeElement)document.activeElement.blur();
+  });
+});
+
+var h=(location.hash||"").slice(1);
+show(D[h]?h:"home");
+</script>
+</body>
+</html>
